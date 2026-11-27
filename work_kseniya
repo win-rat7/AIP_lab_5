@@ -25,7 +25,7 @@ int check_input(int argc, char *path[], bool* path_is_given) {
 
 
 //Quicksort (Hoare partition)
-void Qsort(int* Arr, int left, int right) {
+void Qsort(int *Arr, int left, int right) {
     int i, j;
     int pivot, temp;
     i = left; j = right;
@@ -55,7 +55,7 @@ int *read_file_dynamic(const char *filepath, int *out_size) {
 
     int capacity = 10000; //start buffer capacity
     int size = 0;
-    int* arr = malloc(capacity * sizeof(int));
+    int *arr = malloc(capacity * sizeof(int));
     if (!arr) {
         fclose(file);
         return NULL;
@@ -66,7 +66,7 @@ int *read_file_dynamic(const char *filepath, int *out_size) {
     while (fscanf(file, "%d", &val) == 1) {
         if (size >= capacity) {
             capacity *= 2 //double capacity if no more space left
-            int* tmp = realloc(arr, capacity * sizeof(int));
+            int *tmp = realloc(arr, capacity * sizeof(int));
             if (!tmp) {
                 free(arr);
                 fclose(file);
@@ -96,7 +96,7 @@ int main (int argc, char *argv[]) {
         return 1;
     }
     
-    int* arr = NULL;
+    int *arr = NULL;
     int n = 0;
 
     if (path_is_given) {
