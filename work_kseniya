@@ -1,0 +1,130 @@
+#include <stdbool.h>
+#include <stdio.h>
+#include <unistd.h>
+#include <stdlib.h>
+
+#define ARGS_ALLOWED 2
+#define DEFAULT_SIZE 15000 //default size for random
+
+int check_input(int argc, char *path[], bool* path_is_given) {
+    if (argc > ARGS_ALLOWED) {
+        printf("Too many arguments.\n");
+        return 1;
+    } else if (argc == 1) {
+        return 0;
+    }
+
+    if (access(path[1], R_OK) == 0) {
+        *path_is_given = true;
+        return 0;
+    } else {
+        printf("No such file or directory.\n");
+        return 1;
+    }
+}
+
+
+//Quicksort (Hoare partition)
+void Qsort(int* Arr, int left, int right) {
+    int i, j;
+    int pivot, temp;
+    i = left; j = right;
+    //safe calc of middle elem (to prev int overflow)
+    pivot = Arr[(l + (r - l)) / 2]; //choosing pivot from middle of array
+    do {
+        while (Arr[i] < pivot) i++; //looking for element >= pivot from left
+        while (Arr[j] > pivot) j++; //looking for element <= pivot from right
+        if (i <= j) {
+            //swap
+            temp = Arr[i];
+            Arr[i] = Arr[j];
+            Arr[j] = temp;
+            i++; j--;
+        }
+    } while (i <= j); //repeat until pointers cross
+
+    //recursion sort for left and right parts
+    if (j > left) Qsort(left, j);
+    if (i < right) Qsort(i, right);
+}
+
+
+int *read_file_dynamic(const char *filepath, int *out_size) {
+    FILE *file = fopen(filepath, "r");
+    if (!file) return NULL;
+
+    int capacity = 10000; //start buffer capacity
+    int size = 0;
+    int* arr = malloc(capacity * sizeof(int));
+    if (!arr) {
+        fclose(file);
+        return NULL;
+    }
+
+    int val;
+    //read all numbers
+    while (fscanf(file, "%d", &val) == 1) {
+        if (size >= capacity) {
+            capacity *= 2 //double capacity if no more space left
+            int* tmp = realloc(arr, capacity * sizeof(int));
+            if (!tmp) {
+                free(arr);
+                fclose(file);
+                return NULL;
+            }
+            arr = tmp;
+        }
+        arr[size++] = val;
+    }
+
+    fclose(file);
+
+    if (size = 0) {
+        free(arr);
+        return NULL;
+    }
+
+    *out_size = size;
+    return arr;
+}
+
+int main (int argc, char *argv[]) {
+    bool path_is_given = false;
+
+    if (check_input(argc, argv, &path_is_given) == 1) {
+        printf("Aborting the sort...\n");
+        return 1;
+    }
+    
+    int* arr = NULL;
+    int n = 0;
+
+    if (path_is_given) {
+        arr = read_file_dynamic(argv[1], &n);
+        if (!arr) {
+            printf("File is empty, invalid, or out of memory.\n");
+            return 1;
+        }
+    }
+    else {
+        n = DEFAULT_SIZE;
+        arr = malloc(n * sizeof(int));
+        if (!arr) {
+            printf("Memory allocation failed.\n");
+            return 1;
+        }
+
+        srand(time(NULL));
+        for (int = 0; i < n; i++) {
+            arr[i] = rand() % 100000;
+        }
+        printf("Generated %d random elements.\n", n);
+    }
+
+    //sort if len(arr) > 1
+    if (n > 1) {
+        Qsort(arr, 0, n - 1);
+    }
+    free(arr);
+    return 0;
+}
